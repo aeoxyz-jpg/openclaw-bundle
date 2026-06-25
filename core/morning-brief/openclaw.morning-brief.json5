@@ -1,0 +1,35 @@
+// morning-brief 接入模板 — merge 进用户 ~/.openclaw/openclaw.json。把 <...> 换成实际值。
+{
+  "mcp": {
+    "servers": {
+      "tavily": {
+        "type": "stdio",
+        "command": "npx",
+        "args": ["-y", "tavily-mcp@latest"],
+        // 装机填；Tavily 按量付费的 key（app.tavily.com）。不硬编码、不进 repo。
+        "env": { "TAVILY_API_KEY": "<你的 TAVILY key>" }
+      }
+    }
+  },
+  "agents": {
+    "list": [
+      {
+        // 联网聚合器，与记账/看板的断网 agent 分离（D7）
+        "id": "briefer",
+        "tools": {
+          // 要 exec 跑 occasions.py；用 Tavily/postmaster 的 MCP 工具拉数据；
+          // deny 控制面 + 通用 web（只走受控的 Tavily search，不用裸 web_fetch/browser）
+          "deny": ["gateway", "cron", "web_fetch", "browser"]
+        },
+        "sandbox": { "mode": "all", "workspaceAccess": "rw" }
+      }
+    ]
+  },
+  // 把 exec 限定到只跑本 bundle 的 python 脚本（occasions），不给任意命令（injection 防护）
+  "execApprovals": {
+    "agents": {
+      "allowSecurity": ["allowlist"],
+      "allowlist": { "expected": ["python3.11"] }
+    }
+  }
+}

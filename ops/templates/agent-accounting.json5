@@ -1,0 +1,26 @@
+// 记账类 agent 最小权限模板（D7）。承载记账/看板/提醒/occasions 等 file-based skill 的 agent。
+// 单一真相源：各 SKILL.md 引用此文件，不再各自内联。setup.py 渲染后打印供粘贴。
+// validated against openclaw v2026.6.x — docs.openclaw.ai/gateway/security + /cli/policy — 2026-06-24
+// 注：本块不含 db 路径（db 是脚本运行时 CLI 参数，非 config 字段）。
+{
+  agents: {
+    list: [
+      {
+        id: "ledger",
+        tools: {
+          // file-based skill 经 exec 跑 python，**保留 exec**；但断网：deny 网络/外发/控制面工具。
+          deny: ["web_fetch", "web_search", "browser", "gateway", "cron"],
+        },
+        sandbox: { mode: "all", workspaceAccess: "rw" },
+      },
+    ],
+  },
+  // 把 exec 限定到只跑 bundle 的 python 脚本（injection 防护）。
+  // 精确 allowlist 语法以 live 文档为准（runbook 会核对）。
+  execApprovals: {
+    agents: {
+      allowSecurity: ["allowlist"],
+      allowlist: { expected: ["python3.11"] },
+    },
+  },
+}

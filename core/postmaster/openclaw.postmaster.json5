@@ -1,0 +1,29 @@
+// postmaster MCP 接入模板 — 并入用户 OpenClaw 的 ~/.openclaw/openclaw.json。
+// 这是片段，装机时 MERGE 进现有 config（不要整体覆盖）。占位符 {{POSTMASTER_DIST}} 由 setup.py 渲染填入。
+{
+  "mcp": {
+    "servers": {
+      "postmaster": {
+        "type": "stdio",
+        "command": "node",
+        // postmaster = Email-Calendar-Manager 的构建产物（dist/index.js）。
+        // {{POSTMASTER_DIST}} = dist/index.js 的绝对路径，setup.py 渲染填入。
+        "args": ["{{POSTMASTER_DIST}}"]
+        // 无需 env：postmaster 读原生 Mail.app/Calendar.app 已登录账号，不配 IMAP/密钥。
+      }
+    }
+  },
+  "agents": {
+    "list": [
+      {
+        // 承载邮件/日历的专用 agent。最小权限（D7）：除 postmaster 工具外，断网、禁 exec。
+        "id": "postmaster",
+        "tools": {
+          "deny": ["exec", "process", "browser", "web_fetch", "web_search", "gateway", "cron"]
+        },
+        "sandbox": { "mode": "all", "workspaceAccess": "none" }
+        // ack 见 SKILL.md。OpenClaw 无 per-tool 硬 ack，外发/不可逆写靠 agent 复述确认（软约束）。
+      }
+    ]
+  }
+}

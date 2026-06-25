@@ -1,0 +1,21 @@
+// bundle 全局 defaults — merge 进用户 ~/.openclaw/openclaw.json 的 agents.defaults。
+// 让每台装机都有：主动 context 管理 + 主动分层记忆，非技术用户不用 clear / 起新 session。
+// 模型标识符用 OpenClaw 的 provider/model 格式（本机权威：ollama-cloud/<model>）。
+{
+  "agents": {
+    "defaults": {
+      // auto-compaction 默认开（接近 context 上限或 overflow 时自动总结、保留近期）。
+      // 显式配：用便宜文本模型做总结，并在 compact 前先 flush 记忆到磁盘（主动记笔记）。
+      "compaction": {
+        "model": "ollama-cloud/glm-5.2:cloud",
+        "memoryFlush": { "model": "ollama-cloud/glm-5.2:cloud" },
+        "notifyUser": false,
+        "truncateAfterCompaction": true,
+        "keepRecentTokens": 2000
+      },
+      // memory 语义搜索用本地 embedding（bge-m3），避开 OpenAI embeddings 的 key（D5 绕 key）。
+      // 装机需 `ollama pull bge-m3`。三层记忆（MEMORY.md / 每日 notes）+ 自动 flush 是平台默认，无需额外配。
+      "memorySearch": { "provider": "ollama", "model": "bge-m3" }
+    }
+  }
+}

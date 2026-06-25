@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+receipt/
+.DS_Store
+.pytest_cache/
+# setup.py output (machine-specific, contains hostname) — never commit
+*-soul.draft.md
